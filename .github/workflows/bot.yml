@@ -1,32 +1,32 @@
-name: Crypto Trading Bot Analysis
+name: 24/7 Smart Alert Trading Bot
 
 on:
   schedule:
-    # Chạy tự động vào phút thứ 0 của mỗi giờ
-    - cron: '0 * * * *'
-  workflow_dispatch: # Cho phép nhấn nút Run trên giao diện web bất cứ khi nào để test
+    # Cấu hình chạy 15 phút một lần xuyên suốt ngày đêm (Phút thứ 0, 15, 30, 45)
+    - cron: '*/15 * * * *'
+  workflow_dispatch: # Giữ nút kích hoạt bằng tay trên giao diện GitHub để test nhanh lúc cần
 
 jobs:
-  build-and-run:
-    runs-on: ubuntu-latest
+  run-alert-bot:
+    runs-on: ubuntu-latest # Chạy trên Linux để được miễn phí hoàn toàn không giới hạn phút
 
     steps:
-    - name: Checkout code
+    - name: Checkout Code
       uses: actions/checkout@v4
 
-    - name: Set up Python
+    - name: Setup Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.10'
-        cache: 'pip' # Tối ưu hóa tốc độ build để giảm thời gian chạy ngầm
+        cache: 'pip' # Sử dụng cache giúp cài đặt thư viện chỉ mất 2-3 giây
 
-    - name: Install dependencies
+    - name: Install Dependencies
       run: |
         python -m pip install --upgrade pip
         pip install requests pandas numpy groq
 
-    - name: Execute Trading Bot Script
-      timeout-minutes: 3 # Khống chế thời gian chạy dưới 3 phút để bảo vệ tài khoản
+    - name: Scan Market and Alert
+      timeout-minutes: 3 # Giới hạn tối đa 3 phút để tự ngắt phòng trường hợp nghẽn mạng API
       env:
         GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
